@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -27,6 +28,33 @@ public partial class AboutViewModel : ObservableRecipient
 
     public DateTime? UpdateCheckedAt => localSettings.UpdateCheck_LastCheckedAt == DateTime.MinValue
         ? null : localSettings.UpdateCheck_LastCheckedAt;
+
+    public string ExecutablePath { get; } = Environment.ProcessPath ?? string.Empty;
+
+    [ObservableProperty]
+    private string _locationStatus = string.Empty;
+
+    [RelayCommand]
+    private void OpenExecutableFolder()
+    {
+        try
+        {
+            var folder = Path.GetDirectoryName(ExecutablePath);
+            if (string.IsNullOrEmpty(folder))
+            {
+                LocationStatus = "実行ファイルの場所を取得できませんでした。";
+                return;
+            }
+
+            Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true });
+            LocationStatus = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            LocationStatus = $"フォルダーを開けませんでした。{ex.Message}";
+        }
+    }
 
     public AboutViewModel(IUpdateCheckService updateCheckService, IUpdateService updateService,
         IUpdateConfirmationService updateConfirmationService, LocalSettingsOptions localSettings)
