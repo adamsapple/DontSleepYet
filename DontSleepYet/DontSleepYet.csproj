@@ -15,8 +15,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <WindowsPackageType>None</WindowsPackageType>
-    <VersionPrefix>0.0.2</VersionPrefix>
-    <VersionSuffix>alpha</VersionSuffix>
+    <Version>0.0.3.0</Version>
     <PublishTrimmed>False</PublishTrimmed>
   </PropertyGroup>
   <ItemGroup>
@@ -78,7 +77,7 @@
 
   <PropertyGroup Label="Globals">
     <WebView2EnableCsWinRTProjection>False</WebView2EnableCsWinRTProjection>
-    <AssemblyVersion>0.0.2.7</AssemblyVersion>
+    <AssemblyVersion>0.0.3.0</AssemblyVersion>
   </PropertyGroup>
   
   <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
