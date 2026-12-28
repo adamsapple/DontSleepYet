@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -26,6 +26,7 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
     private readonly ISystemInfoLiteService systemInfoLiteService;
     private readonly IUpdateCheckService updateCheckService;
     private readonly IUpdateService updateService;
+    private readonly IUpdateConfirmationService updateConfirmationService;
     #endregion Services.
 
     private readonly string APP_DESCRIPTION;
@@ -87,6 +88,9 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
     [ObservableProperty]
     private DateTime? _updateCheckedAt = null;
 
+    [ObservableProperty]
+    private string _updateStatus = string.Empty;
+
     public LocalSettingsOptions LocalSettingsOptions { get; }
 
 
@@ -123,18 +127,42 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
 
 
     [RelayCommand]
-    private async void Update()
+    private async Task UpdateAsync()
     {
-        var data = await updateCheckService.CheckUpdateAsync();
-    
-
-        if (data == null)// || !data.IsUpdateAvailable)
+        try
         {
-            return;
+            UpdateStatus = "更新を確認しています。";
+            var data = await updateCheckService.CheckUpdateAsync();
+            if (!data.IsCheckSuccess)
+            {
+                UpdateStatus = "更新を確認できませんでした。";
+                return;
+            }
+            UpdateCheckedAt = DateTime.Now;
+            LocalSettingsOptions.UpdateCheck_LastCheckedAt = UpdateCheckedAt.Value;
+            if (!data.IsUpdateAvailable)
+            {
+                UpdateStatus = "最新バージョンです。";
+                return;
+            }
+            if (data.ArchiveUrl is null)
+            {
+                UpdateStatus = "更新用ZIPが見つかりません。";
+                return;
+            }
+            if (!await updateConfirmationService.ConfirmAsync(data.LatestVersion ?? string.Empty))
+            {
+                UpdateStatus = "更新をキャンセルしました。";
+                return;
+            }
+            UpdateStatus = "更新を準備しています。";
+            await updateService.UpdateAsync(data.ArchiveUrl);
         }
-
-        await updateService.UpdateAsync(data.ArchiveUrl!);
-
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            UpdateStatus = $"更新処理に失敗しました。ログ: {DontSleepYet.Services.UpdateLog.DirectoryPath}";
+        }
     }
 
     [RelayCommand]
@@ -171,12 +199,14 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
                         ISystemInfoLiteService systemInfoLiteService,
                         IUpdateCheckService updateCheckService,
                         IUpdateService updateService,
+                        IUpdateConfirmationService updateConfirmationService,
                         LocalSettingsOptions localSettingsOptions)
     {
         this.localSettingsService  = localSettingsService;
         this.dontSleepService      = dontSleepService;
         this.systemInfoLiteService = systemInfoLiteService;
         this.updateService         = updateService;
+        this.updateConfirmationService = updateConfirmationService;
         this.updateCheckService    = updateCheckService;
         this.LocalSettingsOptions  = localSettingsOptions;
 

@@ -97,6 +97,7 @@ public partial class App : Application
             services.AddSingleton<IKeyHookService, KeyHookService>();
             services.AddSingleton<ISystemInfoLiteService, SystemInfoLiteService>();
             services.AddSingleton<IUpdateCheckService, GithubUpdateCheckService>();
+            services.AddSingleton<IUpdateConfirmationService, UpdateConfirmationService>();
             services.AddSingleton<IUpdateNotificationService, UpdateNotificationService>();
             services.AddSingleton<SettingApplyService>();
 
@@ -125,6 +126,8 @@ public partial class App : Application
             services.AddTransient<AudioMonitorPage>();
             services.AddTransient<MainPage>();
             services.AddSingleton<AboutViewModel>();
+            services.AddSingleton<TestViewModel>();
+            services.AddTransient<TestPage>();
             services.AddTransient<AboutPage>();
             services.AddSingleton<SettingsViewModel>();
             services.AddTransient<SettingsPage>();

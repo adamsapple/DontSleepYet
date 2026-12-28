@@ -1,98 +1,95 @@
-﻿using System.Collections.Specialized;
+using System;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Web;
-
 using DontSleepYet.Contracts.Services;
-using DontSleepYet.ViewModels;
-
 using Microsoft.Windows.AppNotifications;
-using static CommunityToolkit.WinUI.Animations.Expressions.ExpressionValues;
 
 namespace DontSleepYet.Notifications;
 
 public class AppNotificationService : IAppNotificationService
 {
-    private readonly INavigationService _navigationService;
+    public bool IsRegistered { get; private set; }
+    public string LogPath => NotificationLog.FilePath;
 
     public AppNotificationService(INavigationService navigationService)
     {
-        _navigationService = navigationService;
-    }
-
-    ~AppNotificationService()
-    {
-        Unregister();
     }
 
     public void Initialize()
     {
-        AppNotificationManager.Default.NotificationInvoked += OnNotificationInvoked;
+        if (IsRegistered)
+        {
+            return;
+        }
 
-        AppNotificationManager.Default.Register();
+        AppNotificationManager? manager = null;
+        var subscribed = false;
+        try
+        {
+            manager = AppNotificationManager.Default;
+            manager.NotificationInvoked += OnNotificationInvoked;
+            subscribed = true;
+            manager.Register();
+            IsRegistered = true;
+            NotificationLog.Write("Notification registration succeeded.");
+        }
+        catch (Exception ex)
+        {
+            if (subscribed && manager is not null)
+            {
+                manager.NotificationInvoked -= OnNotificationInvoked;
+            }
+            NotificationLog.Write($"Notification registration failed: {ex}");
+        }
     }
 
     public void OnNotificationInvoked(AppNotificationManager sender, AppNotificationActivatedEventArgs args)
     {
-        // TODO: Handle notification invocations when your app is already running.
-
-        //// // Navigate to a specific page based on the notification arguments.
-        //// if (ParseArguments(args.Argument)["action"] == "Settings")
-        //// {
-        ////    App.MainWindow.DispatcherQueue.TryEnqueue(() =>
-        ////    {
-        ////        _navigationService.NavigateTo(typeof(SettingsViewModel).FullName!);
-        ////    });
-        //// }
-        
-        
-        //var action = ParseArguments(args.Argument)["action"] ?? string.Empty;
-
         var action = args.Arguments["action"] ?? string.Empty;
-
+        NotificationLog.Write($"Notification invoked. Action: {action}");
         if (action == "VisitInfo")
         {
             var url = args.Arguments["url"] ?? string.Empty;
             App.MainWindow.DispatcherQueue.TryEnqueue(() =>
             {
-                ProcessStartInfo pi = new ProcessStartInfo()
-                {
-                    FileName = url,
-                    UseShellExecute = true,
-                };
-
-                System.Diagnostics.Process.Start(pi);
+                Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
             });
-        }else if (action == "Ignore")
-        {
-            var updateNotificationService = App.GetService<IUpdateNotificationService>();
-            updateNotificationService.IgnoreThisVersion();
         }
-
-        //App.MainWindow.DispatcherQueue.TryEnqueue(() =>
-        //{
-        //    App.MainWindow.ShowMessageDialogAsync("TODO: Handle notification invocations when your app is already running.", "Notification Invoked");
-
-        //    App.MainWindow.BringToFront();
-        //});
+        else if (action == "Ignore")
+        {
+            App.GetService<IUpdateNotificationService>().IgnoreThisVersion();
+        }
     }
 
     public bool Show(string payload)
     {
-        var appNotification = new AppNotification(payload);
-
-        AppNotificationManager.Default.Show(appNotification);
-
-        return appNotification.Id != 0;
+        try
+        {
+            var notification = new AppNotification(payload);
+            AppNotificationManager.Default.Show(notification);
+            NotificationLog.Write(notification.Id != 0
+                ? $"Notification submitted. Id: {notification.Id}"
+                : "Notification submission returned Id 0.");
+            return notification.Id != 0;
+        }
+        catch (Exception ex)
+        {
+            NotificationLog.Write($"Notification show failed: {ex}");
+            return false;
+        }
     }
 
-    public NameValueCollection ParseArguments(string arguments)
-    {
-        return HttpUtility.ParseQueryString(arguments);
-        //return ToastArguments.Parse(arguments);
-    }
+    public NameValueCollection ParseArguments(string arguments) => HttpUtility.ParseQueryString(arguments);
 
     public void Unregister()
     {
-        AppNotificationManager.Default.Unregister();
+        if (IsRegistered)
+        {
+            AppNotificationManager.Default.NotificationInvoked -= OnNotificationInvoked;
+            AppNotificationManager.Default.Unregister();
+            IsRegistered = false;
+            NotificationLog.Write("Notification unregistered.");
+        }
     }
 }

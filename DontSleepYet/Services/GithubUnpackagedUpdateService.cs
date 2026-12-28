@@ -1,143 +1,108 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.IO.Compression;
-using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 using DontSleepYet.Contracts.Services;
-using Microsoft.Extensions.Options;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DontSleepYet.Services;
-public class GithubUnpackagedUpdateService: IUpdateService
+
+public class GithubUnpackagedUpdateService : IUpdateService
 {
-    #region Dependencies.
-    private readonly GithubBaseOption baseOption;
-    private IUpdateCheckService updateCheckService;
-    #endregion Dependencies.
-
-    private UpdateCheckData? latestCheckData = null;
-
-    public GithubUnpackagedUpdateService(IOptions<GithubBaseOption> baseOption,
-                                         IUpdateCheckService updateCheckService)
-    {
-        this.baseOption         = baseOption?.Value ?? throw new ArgumentNullException(nameof(baseOption));
-        this.updateCheckService = updateCheckService;
-    }
-
-    public async Task<UpdateCheckData> CheckUpdateAsync()
-    {
-        var data = await updateCheckService.CheckUpdateAsync();
-
-        latestCheckData = data;
-
-        return data;
-    }
-
-    public async Task UpdateAsync()
-    {
-        var data = latestCheckData;
-        if (data == null)
-        {
-            data = await updateCheckService.CheckUpdateAsync();
-        }
-
-        if (data == null || !data.IsUpdateAvailable)
-        {
-            return;
-        }
-
-        await UpdateAsync(data.ArchiveUrl!);
-    }
+    private static readonly HttpClient Client = new();
 
     public async Task UpdateAsync(Uri uri)
     {
-        var client   = new HttpClient();
-        var request  = new HttpRequestMessage(HttpMethod.Get, uri);
-        var fileName = uri.Segments.LastOrDefault() ?? "data.zip";
-        
-        baseOption.AddHeader(request);
-
-        var response = await client.SendAsync(request);
-
-        var downloadPath     = Path.GetTempPath();      // %APPDATA%\..\Local\Temp
-        var downloadFilePath = Path.Combine(downloadPath, fileName);
-        var extractPath      = Path.Combine(downloadPath, Path.GetFileNameWithoutExtension(downloadFilePath));
-        var moveToPath       = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-        var exePath          = Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, "exe");
-
-        /// Response to File.
-        using (var zipdata = await response.Content.ReadAsStreamAsync())
-        using (FileStream outout = File.Create(downloadFilePath))
+        var log = new UpdateLog();
+        var stage = "Preparation";
+        try
         {
-            await zipdata.CopyToAsync(outout);
-        }
-
-        /// Zipファイルの展開
-        {
-            Directory.CreateDirectory(extractPath);
-            
-
-            using (ZipArchive archive = ZipFile.OpenRead(downloadFilePath))
+            log.Write($"Update started: {uri}");
+            var staging = Path.Combine(Path.GetTempPath(), "DontSleepYet-update-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(staging);
+            var zipPath = Path.Combine(staging, "update.zip");
+            stage = "Download";
+            log.Write("Download started.");
+            using (var response = await Client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead))
             {
-                archive.ExtractToDirectory(extractPath, true);
+                response.EnsureSuccessStatusCode();
+                using var input = await response.Content.ReadAsStreamAsync();
+                using var output = File.Create(zipPath);
+                await input.CopyToAsync(output);
             }
+            log.Write($"Download succeeded. Bytes: {new FileInfo(zipPath).Length}");
+
+            stage = "Extraction";
+            log.Write("Extraction started.");
+            var extracted = Path.Combine(staging, "extracted");
+            ZipFile.ExtractToDirectory(zipPath, extracted);
+            var source = Path.Combine(extracted, "publish");
+            if (!File.Exists(Path.Combine(source, "DontSleepYet.exe")))
+            {
+                throw new InvalidDataException("publish/DontSleepYet.exe was not found in the archive.");
+            }
+            log.Write("Extraction succeeded.");
+
+            stage = "Updater launch";
+            var target = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+            log.Write($"Copy source: {source}; destination: {target}");
+            var script = Path.Combine(staging, "update.cmd");
+            // The command process continues after the application exits.
+            var batch = $"""
+                @echo off
+                setlocal DisableDelayedExpansion
+                :wait
+                tasklist /FI "PID eq {Environment.ProcessId}" /NH | findstr /R /C:"[ ]{Environment.ProcessId}[ ]" >nul
+                if errorlevel 1 goto copy
+                ping -n 2 127.0.0.1 >nul
+                goto wait
+                :copy
+                >>"%DSY_UPDATE_LOG%" echo Copy started %date% %time%
+                robocopy "%source%" "%target%" /E /R:3 /W:1 /UNILOG:"%DSY_COPY_LOG%"
+                set "copyResult=%errorlevel%"
+                if %copyResult% GEQ 8 goto copyFailed
+                >>"%DSY_UPDATE_LOG%" echo Copy succeeded. Robocopy exit code: %copyResult%
+                cd /d "%target%"
+                >>"%DSY_UPDATE_LOG%" echo Restart requested %date% %time%
+                start "" "%target%\DontSleepYet.exe"
+                if errorlevel 1 goto restartFailed
+                exit /b 0
+                :copyFailed
+                >>"%DSY_UPDATE_LOG%" echo Copy failed. Robocopy exit code: %copyResult%
+                exit /b 1
+                :restartFailed
+                >>"%DSY_UPDATE_LOG%" echo Restart command failed.
+                exit /b 1
+                """;
+            await File.WriteAllTextAsync(script, batch.Replace("\r\n", "\n").Replace("\n", "\r\n"), Encoding.ASCII);
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                WorkingDirectory = staging,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            startInfo.ArgumentList.Add("/d");
+            startInfo.ArgumentList.Add("/c");
+            startInfo.ArgumentList.Add("update.cmd");
+            startInfo.Environment["source"] = source;
+            startInfo.Environment["target"] = target;
+            startInfo.Environment["DSY_UPDATE_LOG"] = log.FilePath;
+            startInfo.Environment["DSY_COPY_LOG"] = log.CopyLogPath;
+            var app = Microsoft.UI.Xaml.Application.Current as App
+                ?? throw new InvalidOperationException("Application instance is unavailable.");
+            using var process = Process.Start(startInfo) ?? throw new IOException("Could not start the update process.");
+            log.Write("Updater started. Closing application.");
+            App.HandleClosedEvents = false;
+            app.CloseWindow();
+            app.Exit();
         }
-
-        //string basePath = GetAllFileInFolder(PathBase, "exe")[0];
-        //string pathAft;
-        //pathAft = GetFileNameInPath(basePath, false);
-        //pathAft = GetNowFolderPath() + "\\" + pathAft;
-        //File.Copy(basePath, pathAft, true);
-
-        
-        // Batファイル出力
-        var bat = $@"
-@echo バージョンアップ中...@echo off
-
-timeout /t 10 /nobreak > nul
-
-del {exePath} > nul
-REM move /y {extractPath}\* {moveToPath}\
-robocopy ""{extractPath}\"" ""{moveToPath}\"" * /MOVE
-
-
-start {exePath}
-REM del update.bat > nul
-
-pause
-exit
-";
-        var batchFile = "update.bat";
-        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance); // memo: Shift-JISを扱うためのおまじない
-        var sw = new StreamWriter(batchFile, false, Encoding.GetEncoding("Shift_JIS"));
-        sw.Write(bat);
-        sw.Close();
-        
-        // exe更新
-        var p = new Process();
-        p.StartInfo.FileName = batchFile;
-        p.StartInfo.CreateNoWindow = false;
-        p.Start();
-        Exit();
-        //p.Close();
-    }
-
-
-    private void Exit()
-    {
-        var app = Microsoft.UI.Xaml.Application.Current as App;
-        if (app == null)
+        catch (Exception ex)
         {
-            return;
+            log.Write($"{stage} failed: {ex}");
+            throw;
         }
-
-        App.HandleClosedEvents = false;
-
-        app.CloseWindow();
-        app.Exit();
     }
-
 }

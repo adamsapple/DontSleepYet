@@ -18,6 +18,7 @@ public class PageService : IPageService
         Configure<AudioMonitorViewModel, AudioMonitorPage>();
         Configure<AboutViewModel, AboutPage>();
         Configure<SettingsViewModel, SettingsPage>();
+        Configure<TestViewModel, TestPage>();
     }
 
     public Type GetPageType(string key)

@@ -1,0 +1,14 @@
+<Page
+    x:Class="DontSleepYet.Views.TestPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer>
+        <StackPanel Spacing="12" MaxWidth="700" HorizontalAlignment="Left">
+            <TextBlock Text="Windows 通知" Style="{ThemeResource SubtitleTextBlockStyle}" />
+            <Button Content="Toast を表示" Command="{x:Bind ViewModel.TestNotificationCommand}" />
+            <TextBlock Text="{x:Bind ViewModel.NotificationStatus, Mode=OneWay}" TextWrapping="Wrap" />
+            <TextBlock Text="通知ログ" />
+            <TextBlock Text="{x:Bind ViewModel.NotificationLogPath}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

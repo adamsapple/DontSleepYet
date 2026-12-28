@@ -80,6 +80,12 @@
                 -->
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="Test"
+                                    helpers:NavigationHelper.NavigateTo="DontSleepYet.ViewModels.TestViewModel">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xe9d9;" FontSize="30" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Uid="Shell_About"
                                     helpers:NavigationHelper.NavigateTo="DontSleepYet.ViewModels.AboutViewModel">
                     <NavigationViewItem.Icon>
