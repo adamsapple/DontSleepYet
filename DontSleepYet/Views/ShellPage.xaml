@@ -22,6 +22,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Image x:Name="AppIconImage"
+                   Source="ms-appx:///Assets/DontSleepYet.png"
                    HorizontalAlignment="Left"
                    Width="16"
                    Height="16"

@@ -27,11 +27,10 @@ public sealed partial class MainWindow : WindowEx
         this.localSettingsService = App.GetService<ILocalSettingsService>();
         InitializeComponent();
 
-        //AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets/WindowIcon.ico"));
+        AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "DontSleepYet.ico"));
         
         Content = null;
         Title = "AppDisplayName".GetLocalized();
-        // AppWindow.SetIcon("ms-appx:///Assets/WindowIcon.ico");
 
         // Theme change code picked from https://github.com/microsoft/WinUI-Gallery/pull/1239
         dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();

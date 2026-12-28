@@ -40,10 +40,10 @@ public sealed partial class TrayIconView : UserControl
         InitializeComponent();
 
         {
-            var iconStream = typeof(App).Assembly.GetManifestResourceStream("DontSleepYet.Assets.WindowIcon.ico");
+            var iconStream = typeof(App).Assembly.GetManifestResourceStream("DontSleepYet.Assets.DontSleepYet.ico");
             if (iconStream == null)
             {
-                throw new InvalidOperationException("Resource stream for 'WindowIcon.ico' could not be found.");
+                throw new InvalidOperationException("Resource stream for 'DontSleepYet.ico' could not be found.");
             }
 
             notifyIcon.Icon = new System.Drawing.Icon(iconStream);
