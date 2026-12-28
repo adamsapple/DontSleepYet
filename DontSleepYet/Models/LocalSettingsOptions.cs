@@ -1,10 +1,14 @@
 ﻿using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DontSleepYet.Audio;
 using DontSleepYet.Contracts.Services;
 using DontSleepYet.Services;
 using Windows.Graphics;
 
 namespace DontSleepYet.Models;
+
+public sealed record AudioMonitorSettings(string DeviceId, string DeviceName, bool IsCapture, double TargetLevel,
+    AudioFormFactor FormFactor = AudioFormFactor.UnknownFormFactor);
 
 public partial class LocalSettingsOptions : ModelBase
 {
@@ -23,6 +27,9 @@ public partial class LocalSettingsOptions : ModelBase
 
     [ObservableProperty]
     private bool isEnabledKeyHookForAudioControl;
+
+    [ObservableProperty]
+    private AudioMonitorSettings? audioMonitor;
     #endregion Setting Properties.
 
     #region state Properties.

@@ -31,6 +31,8 @@ public class LocalSettingsService : ILocalSettingsService
 
     private bool _isInitialized;
     private readonly ReaderWriterLockSlim fileLlock = new();        //< ファイルアクセス用ロック
+    private readonly SemaphoreSlim saveGate = new(1, 1);
+    private long saveVersion;
 
     private readonly LocalSettingsOptions LocalSettingsOptions;
 
@@ -41,6 +43,12 @@ public class LocalSettingsService : ILocalSettingsService
     /// <param name="e"></param>
     private async void LocalSettingsOptions_OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // 復帰中の変更で保存済みファイルを上書きしない。
+        if (!_isInitialized)
+        {
+            return;
+        }
+
         if(e.PropertyName is null)
         {
             return;
@@ -65,7 +73,21 @@ public class LocalSettingsService : ILocalSettingsService
 
         //Debug.WriteLine($"LocalSettingsOptions_OnPropertyChanged: {e.PropertyName}");        
         //await SaveSettingAsync(e.PropertyName!, sender!.GetType().GetProperty(e.PropertyName!)!.GetValue(sender));
-        await SaveSettingAsync(LocalSettingsOptions);
+        long version = Interlocked.Increment(ref saveVersion);
+        await saveGate.WaitAsync();
+        try
+        {
+            if (version == Interlocked.Read(ref saveVersion))
+                await SaveSettingAsync(LocalSettingsOptions);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Settings save failed: {ex}");
+        }
+        finally
+        {
+            saveGate.Release();
+        }
     }
 
     public LocalSettingsService(IFileService fileService, LocalSettingsOptions options, IOptions<LocalSettingsOptions> defaultOptions)

@@ -121,6 +121,8 @@ public partial class App : Application
 
             // Views and ViewModels            
             services.AddSingleton<MainViewModel>();
+            services.AddSingleton<AudioMonitorViewModel>();
+            services.AddTransient<AudioMonitorPage>();
             services.AddTransient<MainPage>();
             services.AddSingleton<AboutViewModel>();
             services.AddTransient<AboutPage>();
@@ -163,6 +165,8 @@ public partial class App : Application
         //App.GetService<IAppNotificationService>().Show(string.Format("AppNotificationSamplePayload".GetLocalized(), AppContext.BaseDirectory));
 
         await localSettingsService.InitializeAsync();
+
+        App.GetService<AudioMonitorViewModel>().Restore();
 
         await MainWindowSetting();
 

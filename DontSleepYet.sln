@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DontSleepYet.Core", "DontSl
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleTest", "ConsoleTest\ConsoleTest.csproj", "{CC5A9EE6-42EE-4904-96B1-A3D53F69D01F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioMonitorTest", "AudioMonitorTest\AudioMonitorTest.csproj", "{E630317C-8ED9-4401-9992-1108AC4D3487}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|arm64 = Debug|arm64
@@ -61,6 +63,18 @@ Global
 		{CC5A9EE6-42EE-4904-96B1-A3D53F69D01F}.Release|x64.Build.0 = Release|Any CPU
 		{CC5A9EE6-42EE-4904-96B1-A3D53F69D01F}.Release|x86.ActiveCfg = Release|Any CPU
 		{CC5A9EE6-42EE-4904-96B1-A3D53F69D01F}.Release|x86.Build.0 = Release|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Debug|arm64.ActiveCfg = Debug|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Debug|arm64.Build.0 = Debug|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Debug|x64.Build.0 = Debug|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Debug|x86.Build.0 = Debug|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Release|arm64.ActiveCfg = Release|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Release|arm64.Build.0 = Release|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Release|x64.ActiveCfg = Release|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Release|x64.Build.0 = Release|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Release|x86.ActiveCfg = Release|Any CPU
+		{E630317C-8ED9-4401-9992-1108AC4D3487}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
