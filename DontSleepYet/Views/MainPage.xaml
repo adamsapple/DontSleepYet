@@ -90,12 +90,6 @@
                                />
                 </Grid>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                <TextBlock x:Uid="LastUpdateCheckedAt_Label" Margin="0,0,10,0"/>
-                <TextBlock Text="{x:Bind ViewModel.UpdateCheckedAt, Mode=OneWay, TargetNullValue='aaaa------'}"/>
-            </StackPanel>
-            <Button Command="{x:Bind ViewModel.UpdateCommand}" Content="Update" />
-            <TextBlock Text="{x:Bind ViewModel.UpdateStatus, Mode=OneWay}" TextWrapping="Wrap" />
             <Button Command="{x:Bind ViewModel.LaunchTetheringConfigCommand}" Content="Tethering Config" />
         </StackPanel>
     </Grid>

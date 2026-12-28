@@ -24,9 +24,6 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
     private readonly ILocalSettingsService localSettingsService;
     private readonly IDontSleepService dontSleepService;
     private readonly ISystemInfoLiteService systemInfoLiteService;
-    private readonly IUpdateCheckService updateCheckService;
-    private readonly IUpdateService updateService;
-    private readonly IUpdateConfirmationService updateConfirmationService;
     #endregion Services.
 
     private readonly string APP_DESCRIPTION;
@@ -84,13 +81,6 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
 
     [ObservableProperty]
     private double _memUsage = 0.0;
-
-    [ObservableProperty]
-    private DateTime? _updateCheckedAt = null;
-
-    [ObservableProperty]
-    private string _updateStatus = string.Empty;
-
     public LocalSettingsOptions LocalSettingsOptions { get; }
 
 
@@ -127,45 +117,6 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
 
 
     [RelayCommand]
-    private async Task UpdateAsync()
-    {
-        try
-        {
-            UpdateStatus = "更新を確認しています。";
-            var data = await updateCheckService.CheckUpdateAsync();
-            if (!data.IsCheckSuccess)
-            {
-                UpdateStatus = "更新を確認できませんでした。";
-                return;
-            }
-            UpdateCheckedAt = DateTime.Now;
-            LocalSettingsOptions.UpdateCheck_LastCheckedAt = UpdateCheckedAt.Value;
-            if (!data.IsUpdateAvailable)
-            {
-                UpdateStatus = "最新バージョンです。";
-                return;
-            }
-            if (data.ArchiveUrl is null)
-            {
-                UpdateStatus = "更新用ZIPが見つかりません。";
-                return;
-            }
-            if (!await updateConfirmationService.ConfirmAsync(data.LatestVersion ?? string.Empty))
-            {
-                UpdateStatus = "更新をキャンセルしました。";
-                return;
-            }
-            UpdateStatus = "更新を準備しています。";
-            await updateService.UpdateAsync(data.ArchiveUrl);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine(ex);
-            UpdateStatus = $"更新処理に失敗しました。ログ: {DontSleepYet.Services.UpdateLog.DirectoryPath}";
-        }
-    }
-
-    [RelayCommand]
     private async void LaunchTetheringConfig()
     {
         var controller = new Mobilespot.MobileHotspotController();
@@ -197,17 +148,11 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
     public MainViewModel(ILocalSettingsService localSettingsService,
                         IDontSleepService dontSleepService,
                         ISystemInfoLiteService systemInfoLiteService,
-                        IUpdateCheckService updateCheckService,
-                        IUpdateService updateService,
-                        IUpdateConfirmationService updateConfirmationService,
                         LocalSettingsOptions localSettingsOptions)
     {
         this.localSettingsService  = localSettingsService;
         this.dontSleepService      = dontSleepService;
         this.systemInfoLiteService = systemInfoLiteService;
-        this.updateService         = updateService;
-        this.updateConfirmationService = updateConfirmationService;
-        this.updateCheckService    = updateCheckService;
         this.LocalSettingsOptions  = localSettingsOptions;
 
 
@@ -242,20 +187,10 @@ public partial class MainViewModel : ObservableValidator//ObservableRecipient
 
     private void SystemInfoLiteService_OnSystemInfoUpdated(float cpuUsage, float memUsage)
     {
-        //var dateTime = Task.Run(async () =>
-        //{
-        //    return await localSettingsService.ReadSettingAsync<DateTime>("UpdateCheck.LastCheckedAt", DateTime.MinValue);
-        //}).Result;
-
-        var dateTime = LocalSettingsOptions.UpdateCheck_LastCheckedAt;
-
-        //var dispatcherQueue = App.GetService<Window>().DispatcherQueue;
         dispatcherQueue.TryEnqueue(() =>
-            {
-                CpuUsage = cpuUsage;
-                MemUsage = memUsage;
-
-                UpdateCheckedAt = dateTime;
-            });
+        {
+            CpuUsage = cpuUsage;
+            MemUsage = memUsage;
+        });
     }
 }
