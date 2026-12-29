@@ -39,14 +39,18 @@ public partial class AboutViewModel : ObservableRecipient
     {
         try
         {
-            var folder = Path.GetDirectoryName(ExecutablePath);
-            if (string.IsNullOrEmpty(folder))
+            if (string.IsNullOrEmpty(ExecutablePath) || !File.Exists(ExecutablePath))
             {
-                LocationStatus = "実行ファイルの場所を取得できませんでした。";
+                LocationStatus = "実行ファイルが見つかりませんでした。";
                 return;
             }
 
-            Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true });
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"/select,{ExecutablePath}",
+                UseShellExecute = false
+            });
             LocationStatus = string.Empty;
         }
         catch (Exception ex)
