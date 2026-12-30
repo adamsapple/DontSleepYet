@@ -9,9 +9,11 @@ C#, .net, WinUI などを利用している。
 
 
 ### $checkver
+
 現在のバージョンを調査しチャットに表示。versionはDontSleepYet.csprojに記載されている。
 
 ### $verup v9.9.9.9
+
 masterリポジトリのリリースバージョンを作成とパッケージの発行を行うコマンド。
 以下の手順で作業を進める
 1. ブランチをmasterに切り替える
@@ -30,3 +32,22 @@ masterリポジトリのリリースバージョンを作成とパッケージ�
     1. push
 1. tagの作成 v[バージョン]
     1. タグもpush
+1. githubのreleaseを作成
+    1. コメントの冒頭はv[バージョン] released.
+    1. その後に自動生成した変更履歴を付ける。
+    2. zipを添付
+1. GitHub CLI（gh）がインストールされていることを確認する。
+2. `gh auth status` で認証状態を確認する。
+   認証されていなければ作業を停止し、ユーザーに `gh auth login` を依頼する。
+3. master とバージョンタグの push が完了していることを確認する。
+4. `DontSleepYet.v[バージョン].zip` が存在することを確認する。
+5. ZIP 直下に `DontSleepYet.exe` が存在することを確認する。
+6. 同じタグの GitHub Release が存在するか確認する。
+7. Release が存在しなければ、以下のコマンドで作成し ZIP を添付する。
+
+   gh release create v[バージョン] "[ZIPの絶対パス]" --verify-tag --title "v[バージョン]" --generate-notes
+
+8. Release が既に存在する場合は、既存アセットを確認する。
+   同名アセットが存在する場合は、上書き前にユーザーに確認する。
+9. Release の URL と添付ファイル名を確認してチャットに表示する。
+10. 失敗した場合は原因と完了済みの作業をチャットに表示する。
