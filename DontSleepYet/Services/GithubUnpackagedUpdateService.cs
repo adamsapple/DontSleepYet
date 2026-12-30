@@ -38,10 +38,10 @@ public class GithubUnpackagedUpdateService : IUpdateService
             log.Write("Extraction started.");
             var extracted = Path.Combine(staging, "extracted");
             ZipFile.ExtractToDirectory(zipPath, extracted);
-            var source = Path.Combine(extracted, "publish");
+            var source = extracted;
             if (!File.Exists(Path.Combine(source, "DontSleepYet.exe")))
             {
-                throw new InvalidDataException("publish/DontSleepYet.exe was not found in the archive.");
+                throw new InvalidDataException("DontSleepYet.exe was not found at the root of the archive.");
             }
             log.Write("Extraction succeeded.");
 
