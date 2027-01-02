@@ -9,6 +9,11 @@
                 <ResourceDictionary Source="/Styles/FontSizes.xaml" />
                 <ResourceDictionary Source="/Styles/Thickness.xaml" />
                 <ResourceDictionary Source="/Styles/TextBlock.xaml" />
+                <ResourceDictionary>
+                    <FontFamily x:Key="MaterialSymbols">
+                        ms-appx:///Assets/Fonts/MaterialSymbolsOutlined.ttf#Material Symbols Outlined
+                    </FontFamily>
+                </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

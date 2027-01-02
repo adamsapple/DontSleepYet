@@ -53,8 +53,8 @@
                         >
             <NavigationView.Resources>
                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">64</x:Double>
-                <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">32</x:Double>
-                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">32</x:Double>
+                <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">48</x:Double>
+                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">48</x:Double>
                 <x:Double x:Key="PaneToggleButtonHeight">70</x:Double>
             </NavigationView.Resources>
             <NavigationView.MenuItems>
@@ -62,14 +62,13 @@
                     helpers:NavigationHelper.NavigateTo="DontSleepYet.ViewModels.MainViewModel"
                     >
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xe80f;"
-                  FontSize="30"/>
+                        <FontIcon FontFamily="{StaticResource MaterialSymbols}" Glyph="&#xe88a;" FontSize="48" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="音量モニター"
                                     helpers:NavigationHelper.NavigateTo="DontSleepYet.ViewModels.AudioMonitorViewModel">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xe720;" FontSize="30" />
+                        <FontIcon FontFamily="{StaticResource MaterialSymbols}" Glyph="&#xeeba;" FontSize="48" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <!--
@@ -84,13 +83,13 @@
                 <NavigationViewItem Content="Test"
                                     helpers:NavigationHelper.NavigateTo="DontSleepYet.ViewModels.TestViewModel">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xe9d9;" FontSize="30" />
+                        <FontIcon FontFamily="{StaticResource MaterialSymbols}" Glyph="&#xeaa2;" FontSize="48" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="Shell_About"
                                     helpers:NavigationHelper.NavigateTo="DontSleepYet.ViewModels.AboutViewModel">
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xe77b;" FontSize="30"/>
+                        <FontIcon FontFamily="{StaticResource MaterialSymbols}" Glyph="&#xe7fd;" FontSize="48" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>

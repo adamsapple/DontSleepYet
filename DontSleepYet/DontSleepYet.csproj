@@ -19,6 +19,11 @@
     <PublishTrimmed>False</PublishTrimmed>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="Assets\Fonts\MaterialSymbolsOutlined.ttf" />
+    <Content Include="Assets\Fonts\MaterialSymbolsOutlined.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets\Fonts\MaterialSymbols-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <None Remove="Views\AboutPage.xaml" />
     <None Remove="Views\TrayIconView.xaml" />
   </ItemGroup>
